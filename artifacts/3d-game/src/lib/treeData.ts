@@ -1,5 +1,4 @@
-// Deterministic shared tree data used by both Trees.tsx (rendering)
-// and GameWorld.tsx (collision detection).
+// Deterministic shared tree data — 200×200 map, village core cleared.
 
 export interface TreeDatum {
   x: number;
@@ -12,7 +11,6 @@ export interface TreeDatum {
   trunkColor: string;
   type: "round" | "pine";
   rotation: number;
-  /** collision radius = trunkW/2 + a small buffer */
   collisionR: number;
 }
 
@@ -26,28 +24,42 @@ function mulberry32(seed: number) {
   };
 }
 
+// House positions to avoid (with radius)
+const BLOCKED: Array<[number, number, number]> = [
+  [-22, -25, 7], [18, -22, 7], [-18, 12, 7],
+  [22, 14, 7], [2, -38, 8], [0, 0, 42],
+];
+
+function isBlocked(x: number, z: number) {
+  for (const [bx, bz, br] of BLOCKED) {
+    if (Math.hypot(x - bx, z - bz) < br) return true;
+  }
+  return false;
+}
+
 function buildTreeData(): TreeDatum[] {
   const rng = mulberry32(123);
-  const canopyColors = ["#2d7a2d","#1e6b1e","#3a8a3a","#256025","#1a5c1a","#4a9a4a","#317531"];
+  const canopyColors = ["#2d7a2d","#1e6b1e","#3a8a3a","#256025","#1a5c1a","#4a9a4a","#317531","#204a20"];
   const trunkColors  = ["#6b4c2a","#7a5c30","#5c3d1e","#8b6914"];
   const result: TreeDatum[] = [];
 
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 110; i++) {
     let x: number, z: number, attempts = 0;
     do {
-      x = (rng() - 0.5) * 92;
-      z = (rng() - 0.5) * 92;
+      x = (rng() - 0.5) * 186;
+      z = (rng() - 0.5) * 186;
       attempts++;
-    } while (Math.abs(x) < 7 && Math.abs(z) < 7 && attempts < 20);
+      // Keep out of village core (±42 from center) and blocked zones
+    } while ((Math.abs(x) < 42 && Math.abs(z) < 42 || isBlocked(x, z)) && attempts < 30);
 
-    const type: "round" | "pine" = rng() > 0.5 ? "round" : "pine";
-    const trunkW = 0.26 + rng() * 0.14;
+    const type: "round" | "pine" = rng() > 0.45 ? "round" : "pine";
+    const trunkW = 0.26 + rng() * 0.16;
     result.push({
       x, z,
-      trunkH: 1.6 + rng() * 2.2,
+      trunkH: 1.6 + rng() * 2.4,
       trunkW,
-      canopyW: 1.4 + rng() * 1.6,
-      canopyH: 1.2 + rng() * 1.4,
+      canopyW: 1.4 + rng() * 1.8,
+      canopyH: 1.2 + rng() * 1.6,
       canopyColor: canopyColors[Math.floor(rng() * canopyColors.length)],
       trunkColor:  trunkColors [Math.floor(rng() * trunkColors.length)],
       type,
