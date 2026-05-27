@@ -12,6 +12,7 @@ export default function CalicoCat({ isMoving, isAttacking }: Props) {
   const headRef       = useRef<THREE.Group>(null);
   const tailSegARef   = useRef<THREE.Group>(null);
   const tailSegBRef   = useRef<THREE.Group>(null);
+  const tailTipRef    = useRef<THREE.Group>(null);
   const leftFrontRef  = useRef<THREE.Group>(null);
   const rightFrontRef = useRef<THREE.Group>(null);
   const leftBackRef   = useRef<THREE.Group>(null);
@@ -20,253 +21,303 @@ export default function CalicoCat({ isMoving, isAttacking }: Props) {
   const leftEyeRef    = useRef<THREE.Group>(null);
   const rightEyeRef   = useRef<THREE.Group>(null);
 
-  const blinkTimer   = useRef(0);
-  const blinking     = useRef(false);
-  const blinkScale   = useRef(1);
-
-  // attack animation state: 0 = idle, 1 = swing fwd, 2 = swing back
-  const atkPhase = useRef(0);
-  const atkTimer = useRef(0);
+  const blinkTimer = useRef(0);
+  const blinking   = useRef(false);
+  const blinkScale = useRef(1);
+  const atkPhase   = useRef(0);
+  const atkTimer   = useRef(0);
 
   useFrame(({ clock }, delta) => {
     const t      = clock.elapsedTime;
     const moving = isMoving.current;
 
-    // ── blink ───────────────────────────────────────────
+    // ── blink ─────────────────────────────────────────
     blinkTimer.current += delta;
-    if (!blinking.current && blinkTimer.current > 3.2 + Math.sin(t * 0.4) * 1.2) {
+    if (!blinking.current && blinkTimer.current > 3.5 + Math.sin(t * 0.3) * 1.2) {
       blinking.current = true; blinkTimer.current = 0;
     }
-    if (blinking.current) {
-      blinkScale.current -= delta * 16;
-      if (blinkScale.current <= 0.06) { blinkScale.current = 0.06; blinking.current = false; }
-    } else {
-      blinkScale.current = Math.min(1, blinkScale.current + delta * 16);
-    }
+    blinking.current
+      ? (blinkScale.current = Math.max(0.05, blinkScale.current - delta * 18),
+         blinkScale.current <= 0.05 && (blinking.current = false))
+      : (blinkScale.current = Math.min(1, blinkScale.current + delta * 18));
     if (leftEyeRef.current)  leftEyeRef.current.scale.y  = blinkScale.current;
     if (rightEyeRef.current) rightEyeRef.current.scale.y = blinkScale.current;
 
-    // ── head idle ──────────────────────────────────────
+    // ── head idle sway ─────────────────────────────────
     if (headRef.current) {
-      headRef.current.rotation.z = Math.sin(t * 0.9) * (moving ? 0.02 : 0.06);
-      headRef.current.rotation.y = Math.sin(t * 0.55) * (moving ? 0.04 : 0.08);
+      headRef.current.rotation.z = Math.sin(t * 1.1) * (moving ? 0.03 : 0.07);
+      headRef.current.rotation.y = Math.sin(t * 0.6)  * (moving ? 0.04 : 0.09);
     }
 
-    // ── walk / idle ────────────────────────────────────
+    // ── legs & body bob ────────────────────────────────
     if (moving) {
-      const ws = 9, sw = 0.42;
-      if (leftFrontRef.current)  leftFrontRef.current.rotation.x  =  Math.sin(t * ws)           * sw;
-      if (rightFrontRef.current) rightFrontRef.current.rotation.x =  Math.sin(t * ws + Math.PI) * sw;
-      if (leftBackRef.current)   leftBackRef.current.rotation.x   =  Math.sin(t * ws + Math.PI) * sw;
-      if (rightBackRef.current)  rightBackRef.current.rotation.x  =  Math.sin(t * ws)           * sw;
-      if (bodyBobRef.current)    bodyBobRef.current.position.y    = Math.abs(Math.sin(t * ws * 0.5)) * 0.04;
+      const ws = 9.5, sw = 0.48;
+      leftFrontRef.current  && (leftFrontRef.current.rotation.x  =  Math.sin(t * ws)           * sw);
+      rightFrontRef.current && (rightFrontRef.current.rotation.x =  Math.sin(t * ws + Math.PI) * sw);
+      leftBackRef.current   && (leftBackRef.current.rotation.x   =  Math.sin(t * ws + Math.PI) * sw);
+      rightBackRef.current  && (rightBackRef.current.rotation.x  =  Math.sin(t * ws)           * sw);
+      bodyBobRef.current    && (bodyBobRef.current.position.y     = Math.abs(Math.sin(t * ws * 0.5)) * 0.05);
     } else {
-      const lr = 0.1;
-      if (leftFrontRef.current)  leftFrontRef.current.rotation.x  = THREE.MathUtils.lerp(leftFrontRef.current.rotation.x,  0, lr);
-      if (rightFrontRef.current) rightFrontRef.current.rotation.x = THREE.MathUtils.lerp(rightFrontRef.current.rotation.x, 0, lr);
-      if (leftBackRef.current)   leftBackRef.current.rotation.x   = THREE.MathUtils.lerp(leftBackRef.current.rotation.x,   0, lr);
-      if (rightBackRef.current)  rightBackRef.current.rotation.x  = THREE.MathUtils.lerp(rightBackRef.current.rotation.x,  0, lr);
-      if (bodyBobRef.current)    bodyBobRef.current.scale.y       = 1 + Math.sin(t * 1.4) * 0.018;
+      const lr = 0.08;
+      leftFrontRef.current  && (leftFrontRef.current.rotation.x  = THREE.MathUtils.lerp(leftFrontRef.current.rotation.x,  0, lr));
+      rightFrontRef.current && (rightFrontRef.current.rotation.x = THREE.MathUtils.lerp(rightFrontRef.current.rotation.x, 0, lr));
+      leftBackRef.current   && (leftBackRef.current.rotation.x   = THREE.MathUtils.lerp(leftBackRef.current.rotation.x,   0, lr));
+      rightBackRef.current  && (rightBackRef.current.rotation.x  = THREE.MathUtils.lerp(rightBackRef.current.rotation.x,  0, lr));
+      bodyBobRef.current    && (bodyBobRef.current.scale.y        = 1 + Math.sin(t * 1.5) * 0.02);
     }
 
-    // ── sword & attack ─────────────────────────────────
+    // ── tail wag ───────────────────────────────────────
+    tailSegARef.current && (tailSegARef.current.rotation.z = Math.sin(t * 2.8) * 0.7);
+    tailSegBRef.current && (tailSegBRef.current.rotation.z = Math.sin(t * 2.8 + 0.7) * 0.55);
+    tailTipRef.current  && (tailTipRef.current.rotation.z  = Math.sin(t * 2.8 + 1.3) * 0.4);
+
+    // ── sword + attack animation ───────────────────────
     if (swordRef.current) {
       if (isAttacking.current && atkPhase.current === 0) {
-        atkPhase.current = 1;
-        atkTimer.current = 0;
+        atkPhase.current = 1; atkTimer.current = 0;
         isAttacking.current = false;
       }
       if (atkPhase.current === 1) {
         atkTimer.current += delta;
-        const p = Math.min(atkTimer.current / 0.14, 1);
-        swordRef.current.rotation.z = THREE.MathUtils.lerp(-0.9, -2.6, p);
-        swordRef.current.rotation.x = THREE.MathUtils.lerp(0.25, -0.4, p);
+        const p = Math.min(atkTimer.current / 0.12, 1);
+        // Slash forward: blade sweeps from up to down
+        swordRef.current.rotation.x = THREE.MathUtils.lerp(-0.3, 1.8, p);
+        swordRef.current.rotation.z = THREE.MathUtils.lerp(-1.5, -0.6, p);
         if (p >= 1) { atkPhase.current = 2; atkTimer.current = 0; }
       } else if (atkPhase.current === 2) {
         atkTimer.current += delta;
-        const p = Math.min(atkTimer.current / 0.22, 1);
-        swordRef.current.rotation.z = THREE.MathUtils.lerp(-2.6, -0.9, p);
-        swordRef.current.rotation.x = THREE.MathUtils.lerp(-0.4,  0.25, p);
+        const p = Math.min(atkTimer.current / 0.25, 1);
+        swordRef.current.rotation.x = THREE.MathUtils.lerp(1.8, -0.3, p);
+        swordRef.current.rotation.z = THREE.MathUtils.lerp(-0.6, -1.5, p);
         if (p >= 1) atkPhase.current = 0;
-      } else if (atkPhase.current === 0) {
-        // idle sword rest
-        swordRef.current.rotation.z = THREE.MathUtils.lerp(swordRef.current.rotation.z, moving ? -1.1 : -0.6, 0.08);
-        swordRef.current.rotation.x = THREE.MathUtils.lerp(swordRef.current.rotation.x, 0.25, 0.08);
+      } else {
+        // Idle: blade points forward-up (ready stance)
+        const target = moving ? -1.2 : -1.5;
+        swordRef.current.rotation.x = THREE.MathUtils.lerp(swordRef.current.rotation.x, -0.3, 0.08);
+        swordRef.current.rotation.z = THREE.MathUtils.lerp(swordRef.current.rotation.z, target, 0.08);
       }
     }
-
-    // ── tail ───────────────────────────────────────────
-    if (tailSegARef.current) tailSegARef.current.rotation.z = Math.sin(t * 2.4) * 0.55;
-    if (tailSegBRef.current) tailSegBRef.current.rotation.z = Math.sin(t * 2.4 + 0.6) * 0.45;
   });
 
-  const W  = "#f8f5ee";
-  const OR = "#d06418";
-  const BL = "#1a1a1a";
-  const PK = "#ffb8c0";
-  const NY = "#ffe066";
-  const WD = "#7a4820";
-  const WL = "#b07838";
+  // ── pixel-art calico palette ─────────────────────────
+  const W   = "#f5f0e8";  // off-white base
+  const OR  = "#c85810";  // calico orange
+  const BL  = "#1c1c1c";  // near-black
+  const PK  = "#f0a0a8";  // inner ear / cheek pink
+  const NY  = "#f0c840";  // amber iris
+  const WD  = "#7a4820";  // wood dark
+  const WL  = "#c09040";  // wood light
 
   return (
     <group ref={bodyBobRef}>
 
-      {/* ── BODY ── */}
-      <mesh position={[0, 0.36, 0]} castShadow>
-        <boxGeometry args={[0.7, 0.5, 0.8]} />
+      {/* ════════════════════════════════════════════════
+          BODY — fat round pixel-art cat body
+      ════════════════════════════════════════════════ */}
+
+      {/* Main body — very wide and round */}
+      <mesh position={[0, 0.45, 0]} castShadow>
+        <boxGeometry args={[1.0, 0.85, 0.88]} />
         <meshStandardMaterial color={W} roughness={0.85} />
       </mesh>
-      <mesh position={[0.26, 0.46, 0.22]} castShadow>
-        <boxGeometry args={[0.32, 0.34, 0.44]} />
+
+      {/* Orange right shoulder/chest patch */}
+      <mesh position={[0.38, 0.52, 0.3]} castShadow>
+        <boxGeometry args={[0.3, 0.56, 0.3]} />
         <meshStandardMaterial color={OR} roughness={0.85} />
       </mesh>
-      <mesh position={[0.12, 0.56, -0.16]} castShadow>
-        <boxGeometry args={[0.3, 0.12, 0.38]} />
+      <mesh position={[0.28, 0.72, 0.08]} castShadow>
+        <boxGeometry args={[0.36, 0.22, 0.68]} />
         <meshStandardMaterial color={OR} roughness={0.85} />
       </mesh>
-      <mesh position={[-0.28, 0.38, -0.06]} castShadow>
-        <boxGeometry args={[0.26, 0.38, 0.5]} />
+
+      {/* Black left body patch (large — matching pixel art) */}
+      <mesh position={[-0.34, 0.38, 0.08]} castShadow>
+        <boxGeometry args={[0.34, 0.62, 0.6]} />
         <meshStandardMaterial color={BL} roughness={0.85} />
       </mesh>
-      <mesh position={[0.04, 0.24, 0.4]}>
-        <boxGeometry args={[0.3, 0.26, 0.04]} />
+      {/* Black chest blob */}
+      <mesh position={[-0.06, 0.25, 0.42]} castShadow>
+        <boxGeometry args={[0.48, 0.36, 0.1]} />
+        <meshStandardMaterial color={BL} roughness={0.85} />
+      </mesh>
+      {/* White belly strip */}
+      <mesh position={[0.12, 0.24, 0.44]}>
+        <boxGeometry args={[0.3, 0.28, 0.04]} />
         <meshStandardMaterial color="#ffffff" roughness={0.9} />
       </mesh>
 
-      {/* ── HEAD ── big chibi */}
-      <group ref={headRef} position={[0, 0.88, 0.22]}>
+      {/* ════════════════════════════════════════════════
+          HEAD — slightly smaller than body, pixel-art proportions
+      ════════════════════════════════════════════════ */}
+      <group ref={headRef} position={[0, 1.04, 0.28]}>
+
+        {/* Skull */}
         <mesh castShadow>
-          <boxGeometry args={[0.78, 0.7, 0.72]} />
+          <boxGeometry args={[0.72, 0.64, 0.66]} />
           <meshStandardMaterial color={W} roughness={0.85} />
         </mesh>
-        <mesh position={[0.24, 0.1, 0.22]}>
-          <boxGeometry args={[0.3, 0.36, 0.32]} />
+
+        {/* Orange right face patch */}
+        <mesh position={[0.26, 0.08, 0.26]}>
+          <boxGeometry args={[0.22, 0.44, 0.18]} />
           <meshStandardMaterial color={OR} roughness={0.85} />
         </mesh>
-        <mesh position={[0.22, 0.28, 0.06]}>
-          <boxGeometry args={[0.26, 0.16, 0.46]} />
+        <mesh position={[0.2, 0.24, 0.08]}>
+          <boxGeometry args={[0.3, 0.18, 0.54]} />
           <meshStandardMaterial color={OR} roughness={0.85} />
         </mesh>
-        <mesh position={[-0.22, 0.1, 0.2]}>
-          <boxGeometry args={[0.28, 0.32, 0.28]} />
+
+        {/* Black left face / forehead patch */}
+        <mesh position={[-0.24, 0.16, 0.2]}>
+          <boxGeometry args={[0.24, 0.36, 0.3]} />
           <meshStandardMaterial color={BL} roughness={0.85} />
         </mesh>
-        <mesh position={[-0.18, 0.28, 0.04]}>
-          <boxGeometry args={[0.22, 0.14, 0.46]} />
+        <mesh position={[-0.18, 0.26, 0.04]}>
+          <boxGeometry args={[0.3, 0.14, 0.5]} />
           <meshStandardMaterial color={BL} roughness={0.85} />
         </mesh>
 
-        {/* Ears */}
-        <mesh position={[-0.28, 0.52, 0.04]} rotation={[0, 0, -0.22]} castShadow>
-          <boxGeometry args={[0.18, 0.28, 0.14]} />
-          <meshStandardMaterial color={W} roughness={0.85} />
+        {/* ── EARS ── small and close-set like pixel art */}
+        {/* Left ear — black */}
+        <mesh position={[-0.24, 0.46, 0.02]} castShadow>
+          <boxGeometry args={[0.2, 0.22, 0.14]} />
+          <meshStandardMaterial color={BL} roughness={0.85} />
         </mesh>
-        <mesh position={[-0.275, 0.52, 0.06]} rotation={[0, 0, -0.22]}>
-          <boxGeometry args={[0.1, 0.18, 0.07]} />
+        {/* Left ear inner */}
+        <mesh position={[-0.24, 0.47, 0.06]}>
+          <boxGeometry args={[0.1, 0.12, 0.07]} />
           <meshStandardMaterial color={PK} roughness={0.9} />
         </mesh>
-        <mesh position={[0.28, 0.52, 0.04]} rotation={[0, 0, 0.22]} castShadow>
-          <boxGeometry args={[0.18, 0.28, 0.14]} />
+        {/* Right ear — orange */}
+        <mesh position={[0.24, 0.46, 0.02]} castShadow>
+          <boxGeometry args={[0.2, 0.22, 0.14]} />
           <meshStandardMaterial color={OR} roughness={0.85} />
         </mesh>
-        <mesh position={[0.275, 0.52, 0.06]} rotation={[0, 0, 0.22]}>
-          <boxGeometry args={[0.1, 0.18, 0.07]} />
+        <mesh position={[0.24, 0.47, 0.06]}>
+          <boxGeometry args={[0.1, 0.12, 0.07]} />
           <meshStandardMaterial color={PK} roughness={0.9} />
         </mesh>
 
-        {/* Left eye */}
-        <group ref={leftEyeRef} position={[-0.2, 0.1, 0.37]}>
-          <mesh><boxGeometry args={[0.16, 0.16, 0.03]} /><meshStandardMaterial color="#ffffff" /></mesh>
-          <mesh position={[0, 0, 0.02]}><boxGeometry args={[0.12, 0.13, 0.03]} /><meshStandardMaterial color={NY} emissive={NY} emissiveIntensity={0.5} /></mesh>
-          <mesh position={[0.01, 0, 0.04]}><boxGeometry args={[0.06, 0.1, 0.03]} /><meshStandardMaterial color="#080808" /></mesh>
-          <mesh position={[0.046, 0.05, 0.06]}><boxGeometry args={[0.03, 0.03, 0.015]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
-          <mesh position={[0.046, -0.03, 0.06]}><boxGeometry args={[0.016, 0.016, 0.015]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
+        {/* ── EYES ── big round pixel eyes */}
+        <group ref={leftEyeRef} position={[-0.19, 0.08, 0.34]}>
+          <mesh><boxGeometry args={[0.18, 0.18, 0.03]} /><meshStandardMaterial color="#ffffff" /></mesh>
+          <mesh position={[0, 0, 0.02]}><boxGeometry args={[0.14, 0.14, 0.03]} /><meshStandardMaterial color={NY} emissive={NY} emissiveIntensity={0.5} /></mesh>
+          <mesh position={[0.02, 0, 0.04]}><boxGeometry args={[0.07, 0.12, 0.03]} /><meshStandardMaterial color="#080808" /></mesh>
+          <mesh position={[0.05, 0.055, 0.065]}><boxGeometry args={[0.034, 0.034, 0.016]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
+          <mesh position={[0.05, -0.03, 0.065]}><boxGeometry args={[0.018, 0.018, 0.016]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
         </group>
-
-        {/* Right eye */}
-        <group ref={rightEyeRef} position={[0.2, 0.1, 0.37]}>
-          <mesh><boxGeometry args={[0.16, 0.16, 0.03]} /><meshStandardMaterial color="#ffffff" /></mesh>
-          <mesh position={[0, 0, 0.02]}><boxGeometry args={[0.12, 0.13, 0.03]} /><meshStandardMaterial color={NY} emissive={NY} emissiveIntensity={0.5} /></mesh>
-          <mesh position={[-0.01, 0, 0.04]}><boxGeometry args={[0.06, 0.1, 0.03]} /><meshStandardMaterial color="#080808" /></mesh>
-          <mesh position={[0.046, 0.05, 0.06]}><boxGeometry args={[0.03, 0.03, 0.015]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
-          <mesh position={[0.046, -0.03, 0.06]}><boxGeometry args={[0.016, 0.016, 0.015]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
+        <group ref={rightEyeRef} position={[0.19, 0.08, 0.34]}>
+          <mesh><boxGeometry args={[0.18, 0.18, 0.03]} /><meshStandardMaterial color="#ffffff" /></mesh>
+          <mesh position={[0, 0, 0.02]}><boxGeometry args={[0.14, 0.14, 0.03]} /><meshStandardMaterial color={NY} emissive={NY} emissiveIntensity={0.5} /></mesh>
+          <mesh position={[-0.02, 0, 0.04]}><boxGeometry args={[0.07, 0.12, 0.03]} /><meshStandardMaterial color="#080808" /></mesh>
+          <mesh position={[0.05, 0.055, 0.065]}><boxGeometry args={[0.034, 0.034, 0.016]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
+          <mesh position={[0.05, -0.03, 0.065]}><boxGeometry args={[0.018, 0.018, 0.016]} /><meshStandardMaterial color="#fff" emissive="#fff" emissiveIntensity={1} /></mesh>
         </group>
 
         {/* Nose */}
-        <mesh position={[0, -0.06, 0.37]}>
-          <boxGeometry args={[0.06, 0.04, 0.03]} />
-          <meshStandardMaterial color="#ff7090" emissive="#ff2060" emissiveIntensity={0.2} />
+        <mesh position={[0, -0.07, 0.34]}>
+          <boxGeometry args={[0.07, 0.045, 0.03]} />
+          <meshStandardMaterial color="#ff6080" emissive="#ff1050" emissiveIntensity={0.25} />
         </mesh>
         {/* Smile */}
-        <mesh position={[-0.04, -0.12, 0.37]} rotation={[0, 0, 0.4]}>
-          <boxGeometry args={[0.06, 0.016, 0.015]} /><meshStandardMaterial color="#cc4466" />
+        <mesh position={[-0.04, -0.14, 0.34]} rotation={[0, 0, 0.4]}>
+          <boxGeometry args={[0.065, 0.016, 0.014]} /><meshStandardMaterial color="#bb3355" />
         </mesh>
-        <mesh position={[0.04, -0.12, 0.37]} rotation={[0, 0, -0.4]}>
-          <boxGeometry args={[0.06, 0.016, 0.015]} /><meshStandardMaterial color="#cc4466" />
+        <mesh position={[0.04, -0.14, 0.34]} rotation={[0, 0, -0.4]}>
+          <boxGeometry args={[0.065, 0.016, 0.014]} /><meshStandardMaterial color="#bb3355" />
         </mesh>
         {/* Blush */}
-        <mesh position={[-0.34, -0.06, 0.34]}>
-          <boxGeometry args={[0.12, 0.06, 0.02]} /><meshStandardMaterial color="#ffaaaa" transparent opacity={0.5} />
-        </mesh>
-        <mesh position={[0.34, -0.06, 0.34]}>
-          <boxGeometry args={[0.12, 0.06, 0.02]} /><meshStandardMaterial color="#ffaaaa" transparent opacity={0.5} />
-        </mesh>
+        <mesh position={[-0.32, -0.06, 0.32]}><boxGeometry args={[0.14, 0.07, 0.02]} /><meshStandardMaterial color="#ffaaaa" transparent opacity={0.45} /></mesh>
+        <mesh position={[0.32, -0.06, 0.32]}><boxGeometry args={[0.14, 0.07, 0.02]} /><meshStandardMaterial color="#ffaaaa" transparent opacity={0.45} /></mesh>
         {/* Whiskers */}
         {([-0.08, -0.13] as number[]).map((y, i) => (
           <group key={i}>
-            <mesh position={[-0.32, y, 0.37]} rotation={[0, 0, i === 0 ? 0.1 : -0.06]}>
-              <boxGeometry args={[0.22, 0.006, 0.005]} /><meshStandardMaterial color="#ddddcc" />
-            </mesh>
-            <mesh position={[0.32, y, 0.37]} rotation={[0, 0, i === 0 ? -0.1 : 0.06]}>
-              <boxGeometry args={[0.22, 0.006, 0.005]} /><meshStandardMaterial color="#ddddcc" />
-            </mesh>
+            <mesh position={[-0.34, y, 0.34]} rotation={[0, 0, i ? -0.05 : 0.08]}><boxGeometry args={[0.24, 0.006, 0.005]} /><meshStandardMaterial color="#ccccaa" /></mesh>
+            <mesh position={[0.34, y, 0.34]} rotation={[0, 0, i ? 0.05 : -0.08]}><boxGeometry args={[0.24, 0.006, 0.005]} /><meshStandardMaterial color="#ccccaa" /></mesh>
           </group>
         ))}
       </group>
 
-      {/* ── LEGS ── pivot from top */}
-      <group ref={leftFrontRef} position={[-0.23, 0.16, 0.3]}>
-        <mesh position={[0, -0.14, 0]} castShadow><boxGeometry args={[0.22, 0.28, 0.22]} /><meshStandardMaterial color={OR} roughness={0.85} /></mesh>
-        <mesh position={[0, -0.3, 0.03]}><boxGeometry args={[0.22, 0.08, 0.26]} /><meshStandardMaterial color={OR} roughness={0.9} /></mesh>
+      {/* ════════════════════════════════════════════════
+          LEGS — stubby pixel-art style
+      ════════════════════════════════════════════════ */}
+      {/* Left front — orange (matching pixel art right arm) */}
+      <group ref={leftFrontRef} position={[-0.34, 0.15, 0.36]}>
+        <mesh position={[0, -0.13, 0]} castShadow><boxGeometry args={[0.26, 0.24, 0.26]} /><meshStandardMaterial color={W} roughness={0.85} /></mesh>
+        <mesh position={[0, -0.27, 0.03]}><boxGeometry args={[0.26, 0.08, 0.3]} /><meshStandardMaterial color={W} roughness={0.9} /></mesh>
       </group>
-      <group ref={rightFrontRef} position={[0.23, 0.18, 0.3]}>
-        <mesh position={[0, -0.14, 0]} castShadow><boxGeometry args={[0.22, 0.28, 0.22]} /><meshStandardMaterial color={W} roughness={0.85} /></mesh>
-        <mesh position={[0, -0.3, 0.03]}><boxGeometry args={[0.22, 0.08, 0.26]} /><meshStandardMaterial color={W} roughness={0.9} /></mesh>
+      {/* Right front — calico orange */}
+      <group ref={rightFrontRef} position={[0.34, 0.15, 0.36]}>
+        <mesh position={[0, -0.13, 0]} castShadow><boxGeometry args={[0.26, 0.24, 0.26]} /><meshStandardMaterial color={OR} roughness={0.85} /></mesh>
+        <mesh position={[0, -0.27, 0.03]}><boxGeometry args={[0.26, 0.08, 0.3]} /><meshStandardMaterial color={OR} roughness={0.9} /></mesh>
       </group>
-      <group ref={leftBackRef} position={[-0.25, 0.14, -0.28]}>
-        <mesh position={[0, -0.14, 0]} castShadow><boxGeometry args={[0.24, 0.3, 0.24]} /><meshStandardMaterial color={BL} roughness={0.85} /></mesh>
-        <mesh position={[0, -0.3, 0.03]}><boxGeometry args={[0.24, 0.08, 0.28]} /><meshStandardMaterial color={BL} roughness={0.9} /></mesh>
+      {/* Left back — black */}
+      <group ref={leftBackRef} position={[-0.36, 0.12, -0.3]}>
+        <mesh position={[0, -0.14, 0]} castShadow><boxGeometry args={[0.28, 0.26, 0.26]} /><meshStandardMaterial color={BL} roughness={0.85} /></mesh>
+        <mesh position={[0, -0.28, 0.03]}><boxGeometry args={[0.28, 0.08, 0.3]} /><meshStandardMaterial color={BL} roughness={0.9} /></mesh>
       </group>
-      <group ref={rightBackRef} position={[0.25, 0.14, -0.28]}>
-        <mesh position={[0, -0.14, 0]} castShadow><boxGeometry args={[0.24, 0.3, 0.24]} /><meshStandardMaterial color={W} roughness={0.85} /></mesh>
-        <mesh position={[0, -0.3, 0.03]}><boxGeometry args={[0.24, 0.08, 0.28]} /><meshStandardMaterial color={W} roughness={0.9} /></mesh>
+      {/* Right back — white */}
+      <group ref={rightBackRef} position={[0.36, 0.12, -0.3]}>
+        <mesh position={[0, -0.14, 0]} castShadow><boxGeometry args={[0.28, 0.26, 0.26]} /><meshStandardMaterial color={W} roughness={0.85} /></mesh>
+        <mesh position={[0, -0.28, 0.03]}><boxGeometry args={[0.28, 0.08, 0.3]} /><meshStandardMaterial color={W} roughness={0.9} /></mesh>
       </group>
 
-      {/* ── TAIL ── */}
-      <group position={[0, 0.42, -0.42]}>
+      {/* ════════════════════════════════════════════════
+          TAIL — thick 3-segment tail like pixel art
+          (orange-black-orange-white stripes)
+      ════════════════════════════════════════════════ */}
+      <group position={[0.44, 0.48, -0.46]}>
         <group ref={tailSegARef}>
-          <mesh position={[0, 0, -0.18]} rotation={[-0.45, 0, 0]} castShadow>
-            <boxGeometry args={[0.12, 0.12, 0.3]} /><meshStandardMaterial color={W} roughness={0.85} />
+          {/* Base segment */}
+          <mesh position={[0.08, 0.04, -0.15]} rotation={[0.3, -0.4, 0.3]} castShadow>
+            <boxGeometry args={[0.18, 0.18, 0.32]} />
+            <meshStandardMaterial color={OR} roughness={0.85} />
           </mesh>
-          <group ref={tailSegBRef} position={[0, 0.04, -0.35]}>
-            <mesh position={[0, 0, -0.16]} rotation={[-0.3, 0, 0]} castShadow>
-              <boxGeometry args={[0.11, 0.11, 0.28]} /><meshStandardMaterial color={BL} roughness={0.85} />
+          <group ref={tailSegBRef} position={[0.18, 0.1, -0.32]}>
+            <mesh position={[0.08, 0.08, -0.14]} rotation={[0.2, -0.5, 0.3]} castShadow>
+              <boxGeometry args={[0.16, 0.16, 0.28]} />
+              <meshStandardMaterial color={BL} roughness={0.85} />
             </mesh>
-            <mesh position={[0, 0.04, -0.33]} castShadow>
-              <boxGeometry args={[0.1, 0.1, 0.14]} /><meshStandardMaterial color={OR} roughness={0.85} />
-            </mesh>
+            <group ref={tailTipRef} position={[0.14, 0.14, -0.28]}>
+              <mesh position={[0.06, 0.06, -0.1]} castShadow>
+                <boxGeometry args={[0.14, 0.14, 0.2]} />
+                <meshStandardMaterial color={W} roughness={0.85} />
+              </mesh>
+            </group>
           </group>
         </group>
       </group>
 
-      {/* ── SWORD ── */}
-      <group ref={swordRef} position={[0.44, 0.28, 0.32]} rotation={[0.25, 0.1, -0.9]}>
-        <mesh position={[0, -0.42, 0]} castShadow><boxGeometry args={[0.11, 0.1, 0.1]} /><meshStandardMaterial color={WD} roughness={0.9} /></mesh>
-        <mesh position={[0, -0.24, 0]} castShadow><boxGeometry args={[0.07, 0.3, 0.07]} /><meshStandardMaterial color={WD} roughness={0.9} /></mesh>
-        <mesh position={[0, -0.07, 0]} castShadow><boxGeometry args={[0.3, 0.055, 0.055]} /><meshStandardMaterial color={WD} roughness={0.85} /></mesh>
-        <mesh position={[0, 0.38, 0]} castShadow><boxGeometry args={[0.065, 0.76, 0.032]} /><meshStandardMaterial color={WL} roughness={0.72} /></mesh>
-        <mesh position={[0.03, 0.38, 0]}><boxGeometry args={[0.009, 0.7, 0.026]} /><meshStandardMaterial color="#ddb060" roughness={0.45} metalness={0.15} /></mesh>
-        <mesh position={[0, -0.38, 0]} castShadow><boxGeometry args={[0.1, 0.09, 0.09]} /><meshStandardMaterial color={WD} roughness={0.9} /></mesh>
+      {/* ════════════════════════════════════════════════
+          WOODEN SWORD — pointing forward-up (ready stance)
+          blade along Y, tilted back so tip faces forward
+      ════════════════════════════════════════════════ */}
+      <group
+        ref={swordRef}
+        position={[0.56, 0.35, 0.36]}
+        rotation={[-0.3, 0.15, -1.5]}
+      >
+        {/* Pommel */}
+        <mesh position={[0, -0.44, 0]} castShadow><boxGeometry args={[0.12, 0.1, 0.1]} /><meshStandardMaterial color={WD} roughness={0.9} /></mesh>
+        {/* Grip */}
+        <mesh position={[0, -0.26, 0]} castShadow><boxGeometry args={[0.075, 0.32, 0.075]} /><meshStandardMaterial color={WD} roughness={0.9} /></mesh>
+        {/* Grip wrap */}
+        {[-0.32, -0.22, -0.12].map((y, i) => (
+          <mesh key={i} position={[0, y, 0]}>
+            <boxGeometry args={[0.082, 0.04, 0.082]} />
+            <meshStandardMaterial color="#4a2a10" roughness={0.9} />
+          </mesh>
+        ))}
+        {/* Guard */}
+        <mesh position={[0, -0.07, 0]} castShadow><boxGeometry args={[0.34, 0.06, 0.06]} /><meshStandardMaterial color={WD} roughness={0.85} /></mesh>
+        <mesh position={[0, -0.07, 0]}><boxGeometry args={[0.06, 0.06, 0.34]} /><meshStandardMaterial color={WD} roughness={0.85} /></mesh>
+        {/* Blade */}
+        <mesh position={[0, 0.42, 0]} castShadow><boxGeometry args={[0.068, 0.82, 0.034]} /><meshStandardMaterial color={WL} roughness={0.68} /></mesh>
+        {/* Edge highlight */}
+        <mesh position={[0.032, 0.42, 0]}><boxGeometry args={[0.01, 0.76, 0.028]} /><meshStandardMaterial color="#e8c870" roughness={0.4} metalness={0.18} /></mesh>
+        {/* Tip */}
+        <mesh position={[0, 0.88, 0]} castShadow><boxGeometry args={[0.048, 0.1, 0.028]} /><meshStandardMaterial color={WL} roughness={0.65} /></mesh>
       </group>
 
     </group>
