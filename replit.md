@@ -1,45 +1,34 @@
-# [Project name]
+# Cat Calico Adventure
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Un juego 3D móvil donde controlas a Mochi, un gato calico que explora un mundo de campo con árboles.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/3d-game run dev` — run the game (port assigned by workflow)
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Game: React + Three.js via @react-three/fiber + @react-three/drei
+- Build: Vite
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/3d-game/src/pages/MainMenu.tsx` — 3D main menu with animated title and cat
+- `artifacts/3d-game/src/pages/Game.tsx` — Game canvas entry point
+- `artifacts/3d-game/src/components/game/GameWorld.tsx` — Game world, physics, camera follow
+- `artifacts/3d-game/src/components/game/CalicoCat.tsx` — Calico cat 3D model with walking animation
+- `artifacts/3d-game/src/components/game/Terrain.tsx` — 100x100 grass field with flowers and fence
+- `artifacts/3d-game/src/components/game/Trees.tsx` — 80 trees scattered on the map
+- `artifacts/3d-game/src/components/game/MobileControls.tsx` — Virtual joystick for mobile
+- `artifacts/3d-game/src/hooks/useMobileControls.ts` — Joystick state hook
 
-## Architecture decisions
+## Important Notes
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
+- WebGL doesn't work in the Replit preview sandbox. The game works on real devices or "Open in new tab".
+- Three.js Clock deprecation warning is harmless.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+_Populate as you build._
