@@ -15,56 +15,54 @@ function AnimatedTitle() {
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     if (topRef.current) {
-      topRef.current.position.y = 1.4 + Math.sin(t * 1.2) * 0.12;
-      topRef.current.rotation.y = Math.sin(t * 0.5) * 0.15;
+      topRef.current.position.y = 2.1 + Math.sin(t * 1.1) * 0.14;
+      topRef.current.rotation.y = Math.sin(t * 0.45) * 0.18;
     }
     if (bottomRef.current) {
-      bottomRef.current.position.y = 0.7 + Math.sin(t * 1.2 + 0.5) * 0.1;
-      bottomRef.current.rotation.y = Math.sin(t * 0.5 + 0.3) * 0.1;
+      bottomRef.current.position.y = 1.45 + Math.sin(t * 1.1 + 0.6) * 0.1;
+      bottomRef.current.rotation.y = Math.sin(t * 0.45 + 0.3) * 0.1;
     }
   });
 
   return (
     <group>
-      <Float speed={2} rotationIntensity={0.15} floatIntensity={0.3}>
+      <Float speed={2} rotationIntensity={0.12} floatIntensity={0.28}>
         <Text
           ref={topRef}
-          position={[0, 1.4, 0]}
-          fontSize={0.65}
-          maxWidth={6}
+          position={[0, 2.1, 0]}
+          fontSize={0.72}
+          maxWidth={7}
           textAlign="center"
-          font={undefined}
           anchorX="center"
           anchorY="middle"
         >
           Cat Calico
           <meshStandardMaterial
             color="#ff8c00"
-            metalness={0.5}
+            metalness={0.45}
             roughness={0.2}
-            emissive="#ff4400"
-            emissiveIntensity={0.3}
+            emissive="#cc3300"
+            emissiveIntensity={0.35}
           />
         </Text>
       </Float>
-      <Float speed={1.5} rotationIntensity={0.1} floatIntensity={0.25}>
+      <Float speed={1.4} rotationIntensity={0.08} floatIntensity={0.22}>
         <Text
           ref={bottomRef}
-          position={[0, 0.7, 0]}
-          fontSize={0.46}
-          maxWidth={6}
+          position={[0, 1.45, 0]}
+          fontSize={0.5}
+          maxWidth={7}
           textAlign="center"
-          font={undefined}
           anchorX="center"
           anchorY="middle"
         >
           Adventure
           <meshStandardMaterial
             color="#ffffff"
-            metalness={0.3}
+            metalness={0.25}
             roughness={0.3}
-            emissive="#8888ff"
-            emissiveIntensity={0.2}
+            emissive="#5566ff"
+            emissiveIntensity={0.25}
           />
         </Text>
       </Float>
@@ -72,95 +70,232 @@ function AnimatedTitle() {
   );
 }
 
-function CalicoMenuCat() {
-  const groupRef = useRef<THREE.Group>(null);
-  const tailRef = useRef<THREE.Mesh>(null);
+// Chunky pachón menu cat
+function MenuCat() {
+  const rootRef = useRef<THREE.Group>(null);
+  const tailRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
+  const swordRef = useRef<THREE.Group>(null);
+
+  const white = "#f7f5f0";
+  const orange = "#c85c10";
+  const black = "#141414";
+  const pinkInner = "#ffb0b0";
+  const eyeColor = "#d4a820";
+  const woodDark = "#6b3f1a";
+  const woodLight = "#a0622a";
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
-    if (groupRef.current) {
-      groupRef.current.rotation.y = Math.sin(t * 0.4) * 0.25;
-      groupRef.current.position.y = -1.5 + Math.sin(t * 0.8) * 0.06;
+    if (rootRef.current) {
+      rootRef.current.rotation.y = Math.sin(t * 0.38) * 0.28;
+      rootRef.current.position.y = -1.6 + Math.sin(t * 0.9) * 0.07;
     }
     if (tailRef.current) {
-      tailRef.current.rotation.z = Math.sin(t * 2.5) * 0.4;
+      tailRef.current.rotation.z = Math.sin(t * 2.2) * 0.55;
     }
     if (headRef.current) {
-      headRef.current.rotation.y = Math.sin(t * 0.7) * 0.1;
+      headRef.current.rotation.y = Math.sin(t * 0.65) * 0.1;
+    }
+    if (swordRef.current) {
+      swordRef.current.rotation.z = -0.55 + Math.sin(t * 1.2) * 0.12;
     }
   });
 
   return (
-    <group ref={groupRef} position={[0, -1.5, 0]}>
-      {/* Body */}
+    <group ref={rootRef} position={[0, -1.6, 0]}>
+      {/* BODY */}
       <mesh castShadow>
-        <sphereGeometry args={[0.45, 16, 16]} />
-        <meshStandardMaterial color="#f5f5f0" roughness={0.8} />
+        <boxGeometry args={[0.72, 0.62, 0.84]} />
+        <meshStandardMaterial color={white} roughness={0.85} />
       </mesh>
-      {/* Orange patch */}
-      <mesh position={[-0.18, 0.12, 0.28]}>
-        <sphereGeometry args={[0.22, 12, 12]} />
-        <meshStandardMaterial color="#c85010" roughness={0.8} />
+      <mesh castShadow>
+        <sphereGeometry args={[0.43, 14, 14]} />
+        <meshStandardMaterial color={white} roughness={0.85} />
       </mesh>
-      {/* Black patch */}
-      <mesh position={[0.22, 0.0, -0.18]}>
-        <sphereGeometry args={[0.18, 12, 12]} />
-        <meshStandardMaterial color="#111111" roughness={0.8} />
+      {/* Orange patch right front */}
+      <mesh position={[0.28, 0.5, 0.35]}>
+        <sphereGeometry args={[0.28, 12, 12]} />
+        <meshStandardMaterial color={orange} roughness={0.85} />
+      </mesh>
+      {/* Orange back top */}
+      <mesh position={[0.1, 0.65, -0.18]}>
+        <sphereGeometry args={[0.2, 10, 10]} />
+        <meshStandardMaterial color={orange} roughness={0.85} />
+      </mesh>
+      {/* Black patch left */}
+      <mesh position={[-0.3, 0.44, -0.1]}>
+        <sphereGeometry args={[0.24, 12, 12]} />
+        <meshStandardMaterial color={black} roughness={0.85} />
+      </mesh>
+      <mesh position={[-0.18, 0.18, 0.28]}>
+        <sphereGeometry args={[0.13, 10, 10]} />
+        <meshStandardMaterial color={black} roughness={0.85} />
+      </mesh>
+      {/* White belly */}
+      <mesh position={[0, 0.28, 0.36]}>
+        <sphereGeometry args={[0.26, 12, 12]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.9} />
       </mesh>
 
-      {/* Head */}
-      <group ref={headRef} position={[0, 0.68, 0.12]}>
+      {/* HEAD */}
+      <group ref={headRef} position={[0, 0.9, 0.28]}>
         <mesh castShadow>
-          <sphereGeometry args={[0.3, 16, 16]} />
-          <meshStandardMaterial color="#f5f5f0" roughness={0.8} />
+          <boxGeometry args={[0.62, 0.56, 0.56]} />
+          <meshStandardMaterial color={white} roughness={0.85} />
         </mesh>
-        {/* Head orange patch */}
-        <mesh position={[0.14, 0.06, 0.22]}>
-          <sphereGeometry args={[0.13, 10, 10]} />
-          <meshStandardMaterial color="#c85010" roughness={0.8} />
+        <mesh castShadow>
+          <sphereGeometry args={[0.34, 14, 14]} />
+          <meshStandardMaterial color={white} roughness={0.85} />
+        </mesh>
+        {/* Orange patches face */}
+        <mesh position={[0.22, 0.06, 0.22]}>
+          <sphereGeometry args={[0.18, 10, 10]} />
+          <meshStandardMaterial color={orange} roughness={0.85} />
+        </mesh>
+        <mesh position={[0.18, 0.28, 0.04]}>
+          <sphereGeometry args={[0.14, 10, 10]} />
+          <meshStandardMaterial color={orange} roughness={0.85} />
+        </mesh>
+        {/* Black patches face */}
+        <mesh position={[-0.2, 0.08, 0.2]}>
+          <sphereGeometry args={[0.14, 10, 10]} />
+          <meshStandardMaterial color={black} roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.15, 0.26, 0]}>
+          <sphereGeometry args={[0.12, 10, 10]} />
+          <meshStandardMaterial color={black} roughness={0.85} />
         </mesh>
         {/* Left ear */}
-        <mesh position={[-0.16, 0.27, 0]} rotation={[0, 0, -0.35]}>
-          <coneGeometry args={[0.09, 0.19, 8]} />
-          <meshStandardMaterial color="#f5f5f0" roughness={0.8} />
+        <mesh position={[-0.22, 0.42, 0.02]} rotation={[0, 0, -0.28]}>
+          <coneGeometry args={[0.1, 0.22, 8]} />
+          <meshStandardMaterial color={white} roughness={0.85} />
         </mesh>
-        {/* Right ear */}
-        <mesh position={[0.16, 0.27, 0]} rotation={[0, 0, 0.35]}>
-          <coneGeometry args={[0.09, 0.19, 8]} />
-          <meshStandardMaterial color="#c85010" roughness={0.8} />
+        <mesh position={[-0.215, 0.42, 0.03]} rotation={[0, 0, -0.28]}>
+          <coneGeometry args={[0.065, 0.15, 8]} />
+          <meshStandardMaterial color={pinkInner} roughness={0.9} />
         </mesh>
-        {/* Eyes */}
-        <mesh position={[-0.1, 0.04, 0.27]}>
-          <sphereGeometry args={[0.045, 10, 10]} />
-          <meshStandardMaterial color="#d4a017" emissive="#aa7000" emissiveIntensity={0.5} />
+        {/* Right ear orange */}
+        <mesh position={[0.22, 0.42, 0.02]} rotation={[0, 0, 0.28]}>
+          <coneGeometry args={[0.1, 0.22, 8]} />
+          <meshStandardMaterial color={orange} roughness={0.85} />
         </mesh>
-        <mesh position={[0.1, 0.04, 0.27]}>
-          <sphereGeometry args={[0.045, 10, 10]} />
-          <meshStandardMaterial color="#d4a017" emissive="#aa7000" emissiveIntensity={0.5} />
+        <mesh position={[0.215, 0.42, 0.03]} rotation={[0, 0, 0.28]}>
+          <coneGeometry args={[0.065, 0.15, 8]} />
+          <meshStandardMaterial color={pinkInner} roughness={0.9} />
+        </mesh>
+        {/* Eyes left */}
+        <mesh position={[-0.12, 0.06, 0.33]}>
+          <sphereGeometry args={[0.07, 10, 10]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[-0.12, 0.06, 0.365]}>
+          <sphereGeometry args={[0.052, 10, 10]} />
+          <meshStandardMaterial color={eyeColor} emissive={eyeColor} emissiveIntensity={0.4} />
+        </mesh>
+        <mesh position={[-0.12, 0.06, 0.4]}>
+          <sphereGeometry args={[0.03, 8, 8]} />
+          <meshStandardMaterial color="#0a0a0a" />
+        </mesh>
+        <mesh position={[-0.1, 0.09, 0.415]}>
+          <sphereGeometry args={[0.013, 6, 6]} />
+          <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1} />
+        </mesh>
+        {/* Eyes right */}
+        <mesh position={[0.12, 0.06, 0.33]}>
+          <sphereGeometry args={[0.07, 10, 10]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[0.12, 0.06, 0.365]}>
+          <sphereGeometry args={[0.052, 10, 10]} />
+          <meshStandardMaterial color={eyeColor} emissive={eyeColor} emissiveIntensity={0.4} />
+        </mesh>
+        <mesh position={[0.12, 0.06, 0.4]}>
+          <sphereGeometry args={[0.03, 8, 8]} />
+          <meshStandardMaterial color="#0a0a0a" />
+        </mesh>
+        <mesh position={[0.14, 0.09, 0.415]}>
+          <sphereGeometry args={[0.013, 6, 6]} />
+          <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1} />
         </mesh>
         {/* Nose */}
-        <mesh position={[0, -0.04, 0.29]}>
-          <sphereGeometry args={[0.022, 8, 8]} />
-          <meshStandardMaterial color="#ff6b8a" />
+        <mesh position={[0, -0.04, 0.365]}>
+          <sphereGeometry args={[0.03, 8, 8]} />
+          <meshStandardMaterial color="#ff7090" />
+        </mesh>
+        {/* Chubby cheeks */}
+        <mesh position={[-0.26, -0.04, 0.26]}>
+          <sphereGeometry args={[0.1, 8, 8]} />
+          <meshStandardMaterial color="#f0d0c0" roughness={0.9} transparent opacity={0.45} />
+        </mesh>
+        <mesh position={[0.26, -0.04, 0.26]}>
+          <sphereGeometry args={[0.1, 8, 8]} />
+          <meshStandardMaterial color="#f0d0c0" roughness={0.9} transparent opacity={0.45} />
+        </mesh>
+        {/* Whiskers */}
+        <mesh position={[-0.18, -0.06, 0.34]} rotation={[0, 0, 0.08]}>
+          <boxGeometry args={[0.18, 0.004, 0.004]} />
+          <meshStandardMaterial color="#ddddcc" />
+        </mesh>
+        <mesh position={[0.18, -0.06, 0.34]} rotation={[0, 0, -0.08]}>
+          <boxGeometry args={[0.18, 0.004, 0.004]} />
+          <meshStandardMaterial color="#ddddcc" />
         </mesh>
       </group>
 
-      {/* Front legs */}
-      <mesh position={[-0.2, -0.3, 0.2]}>
-        <capsuleGeometry args={[0.07, 0.28, 6, 8]} />
-        <meshStandardMaterial color="#c85010" roughness={0.8} />
+      {/* LEGS */}
+      <mesh position={[-0.26, 0.06, 0.3]}>
+        <capsuleGeometry args={[0.1, 0.26, 6, 8]} />
+        <meshStandardMaterial color={orange} roughness={0.85} />
       </mesh>
-      <mesh position={[0.2, -0.3, 0.2]}>
-        <capsuleGeometry args={[0.07, 0.28, 6, 8]} />
-        <meshStandardMaterial color="#f5f5f0" roughness={0.8} />
+      <mesh position={[0.26, 0.1, 0.3]}>
+        <capsuleGeometry args={[0.1, 0.28, 6, 8]} />
+        <meshStandardMaterial color={white} roughness={0.85} />
+      </mesh>
+      <mesh position={[-0.28, 0.04, -0.28]}>
+        <capsuleGeometry args={[0.11, 0.28, 6, 8]} />
+        <meshStandardMaterial color={black} roughness={0.85} />
+      </mesh>
+      <mesh position={[0.28, 0.04, -0.28]}>
+        <capsuleGeometry args={[0.11, 0.28, 6, 8]} />
+        <meshStandardMaterial color={white} roughness={0.85} />
       </mesh>
 
-      {/* Tail */}
-      <mesh ref={tailRef} position={[0, 0.1, -0.45]}>
-        <capsuleGeometry args={[0.048, 0.6, 6, 8]} />
-        <meshStandardMaterial color="#f5f5f0" roughness={0.8} />
-      </mesh>
+      {/* TAIL */}
+      <group ref={tailRef} position={[0, 0.44, -0.45]}>
+        <mesh rotation={[-0.5, 0, 0]}>
+          <capsuleGeometry args={[0.06, 0.55, 6, 8]} />
+          <meshStandardMaterial color={white} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, -0.1, -0.44]}>
+          <sphereGeometry args={[0.075, 8, 8]} />
+          <meshStandardMaterial color={orange} roughness={0.85} />
+        </mesh>
+      </group>
+
+      {/* WOODEN SWORD */}
+      <group ref={swordRef} position={[0.38, 0.32, 0.26]} rotation={[0.3, 0.1, -0.55]}>
+        <mesh position={[0, -0.22, 0]}>
+          <cylinderGeometry args={[0.033, 0.038, 0.32, 8]} />
+          <meshStandardMaterial color={woodDark} roughness={0.9} />
+        </mesh>
+        <mesh position={[0, -0.06, 0]}>
+          <boxGeometry args={[0.22, 0.045, 0.045]} />
+          <meshStandardMaterial color={woodDark} roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.32, 0]}>
+          <boxGeometry args={[0.055, 0.72, 0.028]} />
+          <meshStandardMaterial color={woodLight} roughness={0.75} />
+        </mesh>
+        <mesh position={[0.025, 0.32, 0]}>
+          <boxGeometry args={[0.006, 0.68, 0.022]} />
+          <meshStandardMaterial color="#d4a060" roughness={0.5} metalness={0.1} />
+        </mesh>
+        <mesh position={[0, -0.38, 0]}>
+          <sphereGeometry args={[0.055, 8, 8]} />
+          <meshStandardMaterial color={woodDark} roughness={0.9} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -179,13 +314,13 @@ export default function MainMenu({ onPlay }: Props) {
           style={{ position: "absolute", inset: 0 }}
           gl={{ antialias: true, failIfMajorPerformanceCaveat: false, powerPreference: "default" }}
         >
-          <ambientLight intensity={0.35} />
+          <ambientLight intensity={0.38} />
           <directionalLight position={[5, 10, 5]} intensity={1.2} />
           <pointLight position={[-3, 2, 3]} color="#ff8c00" intensity={0.9} />
           <pointLight position={[3, 2, -3]} color="#4488ff" intensity={0.5} />
           <Stars radius={80} depth={50} count={3000} factor={4} saturation={0} fade speed={0.8} />
           <AnimatedTitle />
-          <CalicoMenuCat />
+          <MenuCat />
           <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
         </Canvas>
       </ErrorBoundary>
